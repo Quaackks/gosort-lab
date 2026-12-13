@@ -3,7 +3,10 @@
 
 package main
 
-import "math"
+import (
+    "math"
+    "sync"
+)
 
 // Fill in your details: plain ASCII, no spaces (for example "Anna", "Berzina", "221RDB123").
 const (
@@ -83,22 +86,45 @@ func MergeTwo(a, b []int) []int {
 
 // MergeAll merges any number of sorted chunks into one sorted slice.  (grade 7)
 func MergeAll(chunks [][]int) []int {
-	// TODO
-	return nil
+    result := []int{}
+
+    for _, chunk := range chunks {
+        result = MergeTwo(result, chunk)
+    }
+
+    return result
 }
 
 // SortChunks calls sortFn on every chunk, each in its own goroutine,
 // and returns only after all of them have finished.                   (grade 8)
 func SortChunks(chunks [][]int, sortFn func([]int)) {
-	// TODO
+    var wg sync.WaitGroup
+
+    for _, chunk := range chunks {
+        wg.Add(1)
+
+        go func(c []int) {
+            defer wg.Done()
+            sortFn(c)
+        }(chunk)
+    }
+
+    wg.Wait()
 }
 
 // ConcurrentSort returns a new sorted slice with the numbers from nums,
 // using ChunkCount, SplitChunks, SortChunks (with SortChunk) and MergeAll.
 // nums itself must not change.                                        (grade 9)
 func ConcurrentSort(nums []int) []int {
-	// TODO
-	return nil
+    numsCopy := make([]int, len(nums))
+    copy(numsCopy, nums)
+
+    k := ChunkCount(len(numsCopy))
+    chunks := SplitChunks(numsCopy, k)
+
+    SortChunks(chunks, SortChunk)
+
+    return MergeAll(chunks)
 }
 
 // ParseNumbers reads one integer per line from text. Blank lines are
